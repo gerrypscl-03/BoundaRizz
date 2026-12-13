@@ -1,0 +1,46 @@
+:root{--navy:#10233f;--navy2:#1b355c;--sun:#f5b301;--paper:#f3f5f8;--line:#e1e6ee;
+  --paid:#177245;--partial:#b26a00;--unpaid:#c0322b;--rest:#5b6b82;--maint:#6d43b8}
+body{background:var(--paper);color:#1d2939;font-size:.94rem}
+h1{font-size:1.5rem;font-weight:700;color:var(--navy);margin:0}
+h2{font-size:1.05rem;font-weight:700;color:var(--navy)}
+.content{padding:1rem;max-width:1400px}
+@media(min-width:992px){.app .content{margin-left:232px;padding:1.75rem 2rem}}
+.brand{font-size:1.35rem;color:#fff;letter-spacing:-.02em}.brand b{color:var(--sun)}
+.topbar{background:var(--navy);padding:.6rem 1rem;display:flex;gap:1rem;align-items:center}
+.sidebar{background:var(--navy)!important}
+.sidebar.offcanvas-lg{--bs-offcanvas-width:232px;--bs-offcanvas-bg:var(--navy)}
+@media(min-width:992px){.sidebar{position:fixed;inset:0 auto 0 0;width:232px;display:flex;flex-direction:column;padding:1.25rem .75rem}
+  .sidebar .brand{padding:0 .75rem 1.25rem}}
+@media(max-width:991.98px){.sidebar{padding:1rem .75rem}}
+.sidebar .nav-link{color:#c5d2e6;border-radius:.5rem;margin-bottom:2px}
+.sidebar .nav-link span{display:inline-block;width:1.4rem}
+.sidebar .nav-link:hover{background:var(--navy2);color:#fff}
+.sidebar .nav-link.active{background:var(--sun);color:var(--navy);font-weight:700}
+.signout{margin-top:auto;color:#c5d2e6;padding:1rem .5rem 0;word-break:break-all}
+.page-head{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center;margin-bottom:1.25rem}
+.panel{background:#fff;border:1px solid var(--line);border-radius:.8rem;padding:1.1rem;margin-bottom:1.25rem}
+.stats{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:1.25rem}
+.stat{background:#fff;border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:.7rem;padding:.8rem 1rem}
+.stat span{color:#667085;font-size:.8rem;display:block}.stat strong{font-size:1.35rem;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat small{display:block;color:#667085}
+.table{font-variant-numeric:tabular-nums;margin-bottom:0;vertical-align:middle}
+.table th{font-size:.78rem;color:#667085;font-weight:600;white-space:nowrap}
+.num{text-align:right;white-space:nowrap}
+.btn-primary{--bs-btn-bg:var(--navy);--bs-btn-border-color:var(--navy);--bs-btn-hover-bg:var(--navy2);--bs-btn-hover-border-color:var(--navy2);--bs-btn-active-bg:var(--navy2);--bs-btn-disabled-bg:var(--navy)}
+.state{display:inline-block;align-self:center;padding:.1rem .5rem;border-radius:99px;font-size:.75rem;font-weight:600;white-space:nowrap;background:#eef1f6;color:var(--rest)}
+.state-paid{background:#e3f4ea;color:var(--paid)}.state-partial{background:#fdf0d9;color:var(--partial)}
+.state-unpaid{background:#fbe6e4;color:var(--unpaid)}.state-rest{background:#e8ecf3;color:var(--rest)}
+.state-maintenance{background:#eee7fa;color:var(--maint)}.state-upcoming{background:#e8f0fc;color:#2456a6}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.75rem}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-head{font-size:.75rem;color:#667085;text-align:center;font-weight:600}
+.cal-day{display:flex;flex-direction:column;gap:2px;min-height:108px;border:1px solid var(--line);border-radius:.55rem;padding:.35rem;text-decoration:none;color:inherit;background:#fff;overflow:hidden}
+a.cal-day:hover,a.cal-day:focus-visible{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy)}
+.cal-day.today{background:#fffaeb;border-color:var(--sun);border-width:2px}
+.cal-day .n{font-weight:700}.cal-day .money{font-size:.75rem;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:2px;margin-top:auto}.chips .state{font-size:.68rem;padding:0 .35rem}
+@media(max-width:767.98px){.cal{gap:2px}.cal-day{min-height:62px;padding:.2rem}.cal-day .money{display:none}.chips .state{font-size:.6rem;padding:0 .2rem}.chips .word{display:none}}
+.auth{max-width:420px;margin:6vh auto}.guest{background:linear-gradient(var(--navy) 0 38vh,var(--paper) 38vh)}
+.guest .brand{display:block;text-align:center;font-size:2rem;margin-bottom:1rem}
+.field-validation-error,.validation-summary-errors{color:var(--unpaid);font-size:.85rem}
+.validation-summary-valid{display:none}

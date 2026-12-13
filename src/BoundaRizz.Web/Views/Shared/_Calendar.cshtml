@@ -1,0 +1,45 @@
+@model CalendarMonth
+@{
+    var controller = ViewContext.RouteData.Values["controller"]!.ToString();
+    var prev = Model.Month.AddMonths(-1);
+    var next = Model.Month.AddMonths(1);
+}
+<div class="panel">
+    <div class="page-head">
+        <h2 class="m-0">@Model.Month.ToString("MMMM yyyy")</h2>
+        <div class="btn-group btn-group-sm">
+            <a class="btn btn-outline-secondary" asp-controller="@controller" asp-action="Index" asp-route-year="@prev.Year" asp-route-month="@prev.Month">‹ Previous</a>
+            <a class="btn btn-outline-secondary" asp-controller="@controller" asp-action="Index">This month</a>
+            <a class="btn btn-outline-secondary" asp-controller="@controller" asp-action="Index" asp-route-year="@next.Year" asp-route-month="@next.Month">Next ›</a>
+        </div>
+    </div>
+    <div class="legend">
+        @foreach (var s in new[] { DayState.Paid, DayState.Partial, DayState.Unpaid, DayState.Upcoming, DayState.Rest, DayState.Maintenance })
+        {
+            <span class="@s.Css()">@s.Label()</span>
+        }
+    </div>
+    <div class="cal">
+        @foreach (var d in new[] { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" }) { <div class="cal-head">@d</div> }
+        @for (var i = 0; i < (int)Model.Month.DayOfWeek; i++) { <div></div> }
+        @foreach (var day in Model.Days)
+        {
+            <a class="cal-day @(day.Date == Model.Today ? "today" : "")" asp-controller="Calendar" asp-action="Day" asp-route-date="@day.Date.Iso()"
+               title="@day.Date.Short(): expected @day.Expected.Peso(), paid @day.Paid.Peso(), balance @day.Balance.Peso()">
+                <span class="n">@day.Date.Day</span>
+                @if (day.Expected > 0)
+                {
+                    <span class="money">@day.Paid.ToString("N0") of @day.Expected.ToString("N0")</span>
+                }
+                <span class="chips">
+                    @if (day.PaidCount > 0) { <span class="state state-paid">@day.PaidCount<span class="word"> paid</span></span> }
+                    @if (day.Partial > 0) { <span class="state state-partial">@day.Partial<span class="word"> part</span></span> }
+                    @if (day.Unpaid > 0) { <span class="state state-unpaid">@day.Unpaid<span class="word"> unpaid</span></span> }
+                    @if (day.Upcoming > 0) { <span class="state state-upcoming">@day.Upcoming<span class="word"> due</span></span> }
+                    @if (day.Rest > 0) { <span class="state state-rest">@day.Rest<span class="word"> rest</span></span> }
+                    @if (day.Maintenance > 0) { <span class="state state-maintenance">@day.Maintenance<span class="word"> mtce</span></span> }
+                </span>
+            </a>
+        }
+    </div>
+</div>

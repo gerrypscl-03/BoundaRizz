@@ -1,0 +1,14 @@
+@model DriverDetails
+@{ ViewData["Title"] = Model.Driver.FullName; }
+<div class="page-head"><h1>@Model.Driver.FullName</h1><a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Driver.Id">Edit</a></div>
+<div class="panel"><h2>Balances</h2><table class="table"><thead><tr><th>Vehicle</th><th class="num">Outstanding</th><th class="num">Credit</th></tr></thead><tbody>
+    @foreach (var b in Model.Balances) { <tr><td>@b.Plate</td><td class="num">@b.Outstanding.Peso()</td><td class="num">@b.Credit.Peso()</td></tr> }
+    @if (Model.Balances.Count == 0) { <tr><td colspan="3">No vehicles assigned yet.</td></tr> }
+</tbody></table></div>
+<div class="panel"><h2>Assignment history</h2><table class="table"><thead><tr><th>Vehicle</th><th>From</th><th>To</th></tr></thead><tbody>
+    @foreach (var h in Model.History) { <tr><td><a asp-controller="Vehicles" asp-action="Details" asp-route-id="@h.Assignment.VehicleId">@h.Plate</a></td><td>@h.Assignment.StartDate.Short()</td><td>@(h.Assignment.EndDate?.Short() ?? "Current")</td></tr> }
+</tbody></table></div>
+<div class="panel"><h2>Payments</h2><div class="table-responsive"><table class="table"><thead><tr><th>Received</th><th>Vehicle</th><th>Boundary date</th><th class="num">Amount</th></tr></thead><tbody>
+    @foreach (var p in Model.Payments) { <tr><td>@p.Payment.PaymentDate.Short()</td><td>@p.Plate</td><td>@(p.Payment.ForDate?.Short() ?? "Oldest unpaid")</td><td class="num">@p.Payment.Amount.Peso()</td></tr> }
+    @if (Model.Payments.Count == 0) { <tr><td colspan="4">No payments yet.</td></tr> }
+</tbody></table></div></div>

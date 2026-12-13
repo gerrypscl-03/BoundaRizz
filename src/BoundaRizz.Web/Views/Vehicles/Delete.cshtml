@@ -1,0 +1,13 @@
+@model Vehicle
+@{ ViewData["Title"] = "Delete vehicle"; }
+<div class="panel" style="max-width:560px">
+    <h1 class="mb-3">Delete @Model.PlateNumber?</h1>
+    <p>This permanently removes the vehicle with its payments, assignments, schedules, maintenance records, receipts and deadlines. Past reports will no longer include it. To stop charging boundaries and keep the history, set the vehicle to <b>Inactive</b> instead.</p>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="All"></div>
+        <label class="form-label" for="confirmPlate">Type the plate number to confirm</label>
+        <input id="confirmPlate" name="confirmPlate" class="form-control mb-3" autocomplete="off" required />
+        <button class="btn btn-danger">Delete permanently</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Keep vehicle</a>
+    </form>
+</div>

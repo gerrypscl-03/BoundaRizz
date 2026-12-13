@@ -1,0 +1,21 @@
+@model List<Driver>
+@{ ViewData["Title"] = "Drivers"; }
+<div class="page-head"><h1>Drivers</h1><a class="btn btn-primary" asp-action="Create">Add driver</a></div>
+<div class="panel"><div class="table-responsive"><table class="table">
+    <thead><tr><th>Name</th><th>License</th><th>Phone</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var d in Model)
+    {
+        <tr>
+            <td><a asp-action="Details" asp-route-id="@d.Id"><b>@d.FullName</b></a></td><td>@d.LicenseNumber</td><td>@d.Phone</td>
+            <td><span class="state @(d.IsArchived ? "" : "state-paid")">@(d.IsArchived ? "Archived" : "Active")</span></td>
+            <td class="num">
+                <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-link">Edit</a>
+                <form asp-action="Archive" asp-route-id="@d.Id" method="post" class="d-inline"><input type="hidden" name="archived" value="@(d.IsArchived ? "false" : "true")" /><button class="btn btn-sm btn-link">@(d.IsArchived ? "Restore" : "Archive")</button></form>
+                <form asp-action="Delete" asp-route-id="@d.Id" method="post" class="d-inline" data-confirm="Delete this driver? Only drivers with no history can be deleted."><button class="btn btn-sm btn-link text-danger">Delete</button></form>
+            </td>
+        </tr>
+    }
+    @if (Model.Count == 0) { <tr><td colspan="5">No drivers yet.</td></tr> }
+    </tbody>
+</table></div></div>

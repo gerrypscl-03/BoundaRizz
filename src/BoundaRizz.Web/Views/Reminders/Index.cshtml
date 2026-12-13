@@ -1,0 +1,34 @@
+@model RemindersPage
+@{ ViewData["Title"] = "Reminders"; }
+<div class="page-head"><h1>Reminders and renewals</h1><a class="btn btn-primary" asp-action="Create">Add deadline</a></div>
+@if (Model.Unread.Count > 0)
+{
+    <div class="panel">
+        <div class="page-head"><h2 class="m-0">Notifications</h2><form asp-action="MarkRead" method="post"><button class="btn btn-sm btn-outline-secondary">Mark all read</button></form></div>
+        @foreach (var n in Model.Unread)
+        {
+            <div class="d-flex justify-content-between align-items-center border-bottom py-1 gap-2">
+                <span><b>@n.Plate</b> · @n.Document.Type.Name() @(n.Reminder.Stage == ReminderStage.Overdue ? "is overdue since" : n.Reminder.Stage == ReminderStage.DueThisWeek ? "is due within 7 days, on" : "is due within 30 days, on") @n.Reminder.DueDate.Short()</span>
+                <form asp-action="MarkRead" asp-route-id="@n.Reminder.Id" method="post"><button class="btn btn-sm btn-link">Mark read</button></form>
+            </div>
+        }
+    </div>
+}
+<div class="panel"><div class="table-responsive"><table class="table">
+    <thead><tr><th>Vehicle</th><th>Type</th><th>Due date</th><th>Status</th><th>Reference</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var d in Model.Documents)
+    {
+        <tr>
+            <td>@d.Plate</td><td>@d.Document.Type.Name()</td><td class="text-nowrap">@d.Document.ExpiryDate.Short()</td>
+            <td><span class="state @(d.Days < 0 ? "state-unpaid" : d.Days <= 30 ? "state-partial" : "state-paid")">@(d.Days < 0 ? $"{-d.Days} days overdue" : d.Days == 0 ? "Due today" : $"{d.Days} days left")</span></td>
+            <td>@d.Document.ReferenceNumber</td>
+            <td class="num">
+                <a asp-action="Edit" asp-route-id="@d.Document.Id" class="btn btn-sm btn-link">Renew / edit</a>
+                <form asp-action="Delete" asp-route-id="@d.Document.Id" method="post" class="d-inline" data-confirm="Delete this deadline?"><button class="btn btn-sm btn-link text-danger">Delete</button></form>
+            </td>
+        </tr>
+    }
+    @if (Model.Documents.Count == 0) { <tr><td colspan="6">No deadlines recorded yet.</td></tr> }
+    </tbody>
+</table></div></div>

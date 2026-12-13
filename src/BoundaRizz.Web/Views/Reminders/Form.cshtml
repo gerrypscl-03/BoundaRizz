@@ -1,0 +1,15 @@
+@model DocumentInput
+@{ var isNew = Model.Id == 0; ViewData["Title"] = isNew ? "Add deadline" : "Renew or edit deadline"; var vehicles = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewData["Vehicles"]!; }
+<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+<div class="panel" style="max-width:560px">
+    <form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" method="post">
+        <div asp-validation-summary="ModelOnly"></div>
+        <label asp-for="VehicleId" class="form-label"></label><select asp-for="VehicleId" class="form-select" asp-items="vehicles"><option value="0">Choose vehicle</option></select><span asp-validation-for="VehicleId"></span>
+        <label asp-for="Type" class="form-label mt-2"></label><select asp-for="Type" class="form-select" asp-items="Html.GetEnumSelectList<DocumentType>()"></select>
+        <label asp-for="ExpiryDate" class="form-label mt-2"></label><input asp-for="ExpiryDate" type="date" class="form-control" /><span asp-validation-for="ExpiryDate"></span>
+        <label asp-for="ReferenceNumber" class="form-label mt-2"></label><input asp-for="ReferenceNumber" class="form-control" />
+        <label asp-for="Notes" class="form-label mt-2"></label><textarea asp-for="Notes" class="form-control"></textarea>
+        <button class="btn btn-primary mt-3">Save deadline</button>
+        <a class="btn btn-link mt-3" asp-action="Index">Cancel</a>
+    </form>
+</div>

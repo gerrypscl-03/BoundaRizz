@@ -1,0 +1,3 @@
+/* Background for the signed-in pages; cards and tables stay white. */
+body.app{background:transparent}
+body.app::before{content:"";position:fixed;inset:0;z-index:-1;background:#fff url("../img/app-bg.jpg") right bottom/cover no-repeat}

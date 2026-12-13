@@ -1,0 +1,27 @@
+.auth-bg{min-height:100vh;min-height:100dvh;background:#fff}
+.auth-art,.auth-wide{display:none}
+.auth-top{background:#060a30;display:flex;justify-content:center;align-items:center;gap:.75rem;padding:1.5rem 1rem;border-bottom:5px solid #f5b301}
+.auth-top .m{width:64px}.auth-top .w{width:min(200px,55%)}
+.auth-card{width:100%;max-width:440px;margin:0 auto;padding:2rem 1.25rem}
+
+/* Slightly squarer than the artwork: show it whole, sitting on the bottom edge, with its top faded into white. */
+@media(min-width:992px) and (min-aspect-ratio:4/3){
+  .auth-bg{display:flex;align-items:flex-end}
+  .auth-stage{position:relative;width:100%}
+  .auth-art{display:block;width:100%;-webkit-mask-image:linear-gradient(transparent,#000 8%);mask-image:linear-gradient(transparent,#000 8%)}
+  .auth-top{display:none}
+  .auth-card{position:absolute;transform:translate(-50%,-50%);max-height:92%;overflow-y:auto;padding:clamp(1rem,2.6vh,2rem) 1.75rem;background:#fff;border:1px solid #e6e7ee;border-top:5px solid #f5b301;border-radius:16px;box-shadow:0 18px 50px rgba(6,10,48,.14)}
+  .auth-card h1{font-size:1.5rem}.auth-card .form-control{padding:.4rem .75rem}.auth-card .form-text{font-size:.75rem}
+  .auth-card{left:65.5%;top:45%;width:26%;min-width:320px}
+}
+/* Wider than the artwork: full screen. Only the plain middle slice stretches, so nothing is cut off and there are no side bars. */
+@media(min-width:992px) and (min-aspect-ratio:1672/941){
+  .auth-bg{display:block;height:100dvh}
+  .auth-stage{height:100%}
+  .auth-art{display:none}
+  .auth-wide{display:flex;height:100%;overflow:hidden}
+  .auth-wide img{height:100%;flex:none}
+  .auth-wide .mid{flex:1;width:0;min-width:0;margin:0 -1px}
+  .auth-wide .left,.auth-wide .right{position:relative;z-index:1}
+  .auth-card{left:calc(50% + 12dvh);top:45%;width:min(430px,30vw);min-width:340px;z-index:2}
+}

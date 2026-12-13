@@ -112,7 +112,7 @@
             <a class="btn btn-sm btn-outline-secondary mb-2" asp-controller="Maintenance" asp-action="Create" asp-route-vehicleId="@v.Id">Add record</a>
             @foreach (var m in Model.Maintenance)
             {
-                <div class="d-flex justify-content-between border-bottom py-1 gap-2"><span>@m.Date.Short() · <a asp-controller="Maintenance" asp-action="Edit" asp-route-id="@m.Id">@m.Description</a></span><span class="num">@m.Cost.Peso()</span></div>
+                <div class="list-row"><span>@m.Date.Short() · <a asp-controller="Maintenance" asp-action="Edit" asp-route-id="@m.Id">@m.Description</a></span><span class="num">@m.Cost.Peso()</span></div>
             }
             @if (Model.Maintenance.Count == 0) { <p class="text-secondary mb-0">No maintenance recorded.</p> }
         </div>
@@ -121,7 +121,7 @@
             <a class="btn btn-sm btn-outline-secondary mb-2" asp-controller="Reminders" asp-action="Create" asp-route-vehicleId="@v.Id">Add deadline</a>
             @foreach (var d in Model.Documents)
             {
-                <div class="d-flex justify-content-between border-bottom py-1"><a asp-controller="Reminders" asp-action="Edit" asp-route-id="@d.Id">@d.Type.Name()</a><span>@d.ExpiryDate.Short()</span></div>
+                <div class="list-row"><a asp-controller="Reminders" asp-action="Edit" asp-route-id="@d.Id">@d.Type.Name()</a><span>@d.ExpiryDate.Short()</span></div>
             }
             @if (Model.Documents.Count == 0) { <p class="text-secondary mb-0">No deadlines recorded.</p> }
         </div>

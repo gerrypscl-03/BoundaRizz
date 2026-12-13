@@ -6,7 +6,7 @@
 </div>
 <div class="stats">
     <div class="stat"><span>Fleet size</span><strong>@Model.FleetSize</strong><small>@Model.ActiveCount active</small></div>
-    <div class="stat"><span>Collected today</span><strong>@Model.TodayCollected.Peso()</strong><small>Expected today @Model.TodayExpected.Peso()</small></div>
+    <div class="stat"><span>Collected today</span><strong>@Model.TodayCollected.Peso()</strong><small>Expected today @Model.TodayExpected.Peso()</small><div class="meter" aria-hidden="true"><i style="width:@((Model.TodayExpected > 0 ? Math.Min(100m, Model.TodayCollected / Model.TodayExpected * 100) : 0).ToString("0"))%"></i></div></div>
     <div class="stat"><span>@month collections</span><strong>@Model.MonthCollected.Peso()</strong><small>Expected to date @Model.MonthExpected.Peso()</small></div>
     <div class="stat"><span>@month maintenance</span><strong>@Model.MonthMaintenance.Peso()</strong></div>
     <div class="stat"><span>@month net income</span><strong>@Model.MonthNet.Peso()</strong><small>Collected less maintenance</small></div>
@@ -24,7 +24,7 @@
     @if (Model.Deadlines.Count == 0) { <p class="mb-0 text-secondary">Nothing is due in the next 30 days.</p> }
     @foreach (var d in Model.Deadlines)
     {
-        <div class="d-flex justify-content-between border-bottom py-1 gap-2">
+        <div class="list-row">
             <span><b>@d.Plate</b> · @d.Document.Type.Name() · @d.Document.ExpiryDate.Short()</span>
             <span class="state @(d.Days < 0 ? "state-unpaid" : "state-partial")">@(d.Days < 0 ? $"{-d.Days} days overdue" : d.Days == 0 ? "Due today" : $"in {d.Days} days")</span>
         </div>

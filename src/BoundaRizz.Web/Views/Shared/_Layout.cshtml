@@ -1,10 +1,11 @@
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var signedIn = User.Identity?.IsAuthenticated == true;
-    (string Controller, string Text, string Icon)[] nav =
+    (string Label, (string Controller, string Icon)[] Items)[] menu =
     [
-        ("Dashboard", "Dashboard", "▦"), ("Calendar", "Calendar", "▤"), ("Vehicles", "Vehicles", "▣"), ("Drivers", "Drivers", "◉"),
-        ("Payments", "Payments", "₱"), ("Maintenance", "Maintenance", "✚"), ("Reminders", "Reminders", "◔"), ("Reports", "Reports", "≡")
+        ("Overview", [("Dashboard", "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"), ("Calendar", "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4")]),
+        ("Fleet", [("Vehicles", "M3 16v-5l2-5h14l2 5v5zM3 11h18M6 16v3M18 16v3"), ("Drivers", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6"), ("Maintenance", "M14 6a4 4 0 0 0 5 5l-9 9a2.8 2.8 0 0 1-4-4l9-9zM14 6l3-3")]),
+        ("Money and records", [("Payments", "M3 6h18v12H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"), ("Reminders", "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"), ("Reports", "M5 20V10M12 20V4M19 20v-7")])
     ];
 }
 <!DOCTYPE html>
@@ -13,6 +14,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] · BoundaRizz</title>
+    <link rel="icon" href="~/img/favicon.png" />
     <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
@@ -20,19 +22,26 @@
 @if (signedIn)
 {
     <header class="topbar d-lg-none">
-        <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="offcanvas" data-bs-target="#nav" aria-controls="nav">☰ Menu</button>
-        <span class="brand">Bounda<b>Rizz</b></span>
+        <button class="icon-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#nav" aria-controls="nav" aria-label="Open menu"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <span class="brand"><img class="logo-name" src="~/img/wordmark.png" alt="BoundaRizz" asp-append-version="true" /></span>
     </header>
-    <nav class="sidebar offcanvas-lg offcanvas-start" id="nav" tabindex="-1">
-        <div class="brand d-none d-lg-block">Bounda<b>Rizz</b></div>
-        <ul class="nav flex-column">
-            @foreach (var item in nav)
-            {
-                <li><a class="nav-link @(controller == item.Controller ? "active" : "")" asp-controller="@item.Controller" asp-action="Index"><span aria-hidden="true">@item.Icon</span> @item.Text</a></li>
-            }
-        </ul>
+    <nav class="sidebar offcanvas-lg offcanvas-start" id="nav" tabindex="-1" aria-label="Main menu">
+        <div class="side-head">
+            <span class="brand"><img class="logo-mark" src="~/img/mark.png" alt="" asp-append-version="true" /><img class="logo-name" src="~/img/wordmark.png" alt="BoundaRizz" asp-append-version="true" /></span>
+            <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#nav" aria-label="Close menu"></button>
+        </div>
+        @foreach (var group in menu)
+        {
+            <div class="menu-group">
+                <p>@group.Label</p>
+                @foreach (var item in group.Items)
+                {
+                    <a class="@(controller == item.Controller ? "active" : "")" asp-controller="@item.Controller" asp-action="Index"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="@item.Icon" /></svg>@item.Controller</a>
+                }
+            </div>
+        }
         <form asp-controller="Account" asp-action="Logout" method="post" class="signout">
-            <small>@User.Identity!.Name</small>
+            <div class="who"><span class="avatar" aria-hidden="true">@(User.Identity!.Name?.FirstOrDefault().ToString().ToUpper())</span>@User.Identity!.Name</div>
             <button class="btn btn-sm btn-outline-light w-100">Log out</button>
         </form>
     </nav>

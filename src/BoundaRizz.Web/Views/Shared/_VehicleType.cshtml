@@ -1,0 +1,3 @@
+@model BoundaRizz.Core.VehicleType
+@{ var key = Model.ToString().ToLowerInvariant(); }
+<span class="vtype vtype-@key"><img src="~/img/@(key).png" alt="" />@BoundaRizz.Core.Export.ReportTable.TypeName(Model)</span>

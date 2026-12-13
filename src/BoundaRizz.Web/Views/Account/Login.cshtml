@@ -1,9 +1,14 @@
 @model LoginInput
 @{ ViewData["Title"] = "Log in"; }
-<div class="auth-split">
-    <div class="auth-brand"><img class="logo-mark" src="~/img/mark.png" alt="" asp-append-version="true" /><img class="logo-name" src="~/img/wordmark.png" alt="BoundaRizz" asp-append-version="true" /><i></i><p>Daily boundaries, drivers and vehicle deadlines in one place.</p></div>
-    <div class="auth-form">
+<link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+<div class="auth-bg">
+    <div class="auth-stage">
+        <img class="auth-art" src="~/img/auth-bg.svg" alt="BoundaRizz. Every boundary, accounted for." asp-append-version="true" />
+        <div class="auth-wide" aria-hidden="true"><img class="left" src="~/img/auth-left.svg" alt="" asp-append-version="true" /><img class="mid" src="~/img/auth-mid.svg" alt="" asp-append-version="true" /><img class="right" src="~/img/auth-right.svg" alt="" asp-append-version="true" /></div>
+        <div class="auth-top"><img class="m" src="~/img/mark.png" alt="" /><img class="w" src="~/img/wordmark.png" alt="BoundaRizz" /></div>
+        <div class="auth-card">
         <h1 class="mb-3">Log in</h1>
+        @if (TempData["Notice"] is string notice) { <div class="alert alert-success py-2" role="status">@notice</div> }
         <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
             <div asp-validation-summary="ModelOnly"></div>
             <label asp-for="Email" class="form-label"></label>
@@ -12,9 +17,10 @@
             <label asp-for="Password" class="form-label mt-2"></label>
             <input asp-for="Password" class="form-control" autocomplete="current-password" />
             <span asp-validation-for="Password"></span>
-            <div class="form-check my-3"><input asp-for="RememberMe" class="form-check-input" /><label asp-for="RememberMe" class="form-check-label"></label></div>
+            <div class="d-flex justify-content-between align-items-center my-3"><div class="form-check mb-0"><input asp-for="RememberMe" class="form-check-input" /><label asp-for="RememberMe" class="form-check-label"></label></div><a asp-action="ForgotPassword">Forgot password?</a></div>
             <button class="btn btn-primary w-100">Log in</button>
         </form>
         <p class="text-center mt-3 mb-0">New operator? <a asp-action="Register">Create an account</a></p>
+    </div>
     </div>
 </div>

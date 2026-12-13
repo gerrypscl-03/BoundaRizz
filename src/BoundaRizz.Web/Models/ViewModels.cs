@@ -18,6 +18,19 @@ public class LoginInput
     [Display(Name = "Keep me signed in")] public bool RememberMe { get; set; }
 }
 
+public class ForgotPasswordInput
+{
+    [Required, EmailAddress] public string Email { get; set; } = "";
+}
+
+public class ResetPasswordInput
+{
+    [Required, EmailAddress] public string Email { get; set; } = "";
+    [Required, StringLength(6, MinimumLength = 6), Display(Name = "6-digit code")] public string Code { get; set; } = "";
+    [Required, DataType(DataType.Password), StringLength(100, MinimumLength = 8), Display(Name = "New password")] public string Password { get; set; } = "";
+    [Required, DataType(DataType.Password), Compare(nameof(Password)), Display(Name = "Confirm new password")] public string ConfirmPassword { get; set; } = "";
+}
+
 public class VehicleInput
 {
     public int Id { get; set; }

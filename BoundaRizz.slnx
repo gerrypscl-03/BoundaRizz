@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BoundaRizz.Core/BoundaRizz.Core.csproj" />
+    <Project Path="src/BoundaRizz.Web/BoundaRizz.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BoundaRizz.Tests/BoundaRizz.Tests.csproj" />
+  </Folder>
+</Solution>

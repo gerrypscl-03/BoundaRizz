@@ -50,7 +50,7 @@ A background service checks every hour while the site is running, and also when 
 dotnet run --project tests/BoundaRizz.Tests
 ```
 Covers the ledger, carry-over, driver history rules, reports, reminders, upload checks and exporters. It does not cover SQL Server or EF Core; see `docs/TESTING.md`.
-
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ## Deployment
 1. `dotnet publish src/BoundaRizz.Web -c Release -o publish`
 2. Set the environment variable `ConnectionStrings__Default` on the server.

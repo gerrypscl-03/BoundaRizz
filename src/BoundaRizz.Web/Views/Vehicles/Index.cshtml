@@ -16,7 +16,7 @@
         {
             <tr>
                 <td><a asp-action="Details" asp-route-id="@r.Vehicle.Id"><b>@r.Vehicle.PlateNumber</b></a></td>
-                <td>@ReportTable.TypeName(r.Vehicle.Type)</td>
+                <td><partial name="_VehicleType" model="r.Vehicle.Type" /></td>
                 <td>@(r.Driver ?? "Unassigned")</td>
                 <td><span class="state @(r.Active ? "state-paid" : "")">@(r.Active ? "Active" : "Inactive")</span></td>
                 <td class="num">@r.TodayRate.Peso()</td>

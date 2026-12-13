@@ -31,6 +31,7 @@
     <div class="stat"><span>Maintenance</span><strong>@t.Maintenance.Peso()</strong></div>
     <div class="stat"><span>Net income</span><strong>@t.NetIncome.Peso()</strong><small>Collected less maintenance</small></div>
 </div>
+<partial name="_Analytics" model='(List<AnalyticsPeriod>)ViewData["Analytics"]!' />
 <div class="panel"><div class="table-responsive"><table class="table">
     <thead><tr>@foreach (var h in ReportTable.Headers) { <th>@h</th> }</tr></thead>
     <tbody>

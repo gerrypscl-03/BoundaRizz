@@ -6,17 +6,23 @@
 </div>
 <div class="stats">
     <div class="stat"><span>Fleet size</span><strong>@Model.FleetSize</strong><small>@Model.ActiveCount active</small></div>
-    <div class="stat"><span>Collected today</span><strong>@Model.TodayCollected.Peso()</strong><small>Expected today @Model.TodayExpected.Peso()</small></div>
+    <div class="stat"><span>Collected today</span><strong>@Model.TodayCollected.Peso()</strong><small>Expected today @Model.TodayExpected.Peso()</small><div class="meter" aria-hidden="true"><i style="width:@((Model.TodayExpected > 0 ? Math.Min(100m, Model.TodayCollected / Model.TodayExpected * 100) : 0).ToString("0"))%"></i></div></div>
     <div class="stat"><span>@month collections</span><strong>@Model.MonthCollected.Peso()</strong><small>Expected to date @Model.MonthExpected.Peso()</small></div>
     <div class="stat"><span>@month maintenance</span><strong>@Model.MonthMaintenance.Peso()</strong></div>
     <div class="stat"><span>@month net income</span><strong>@Model.MonthNet.Peso()</strong><small>Collected less maintenance</small></div>
     <div class="stat"><span>Outstanding balance</span><strong>@Model.Outstanding.Peso()</strong><small>All unpaid days</small></div>
 </div>
+<div class="dash-grid">
+<div class="dash-side">
 @if (Model.FleetSize == 0)
 {
     <div class="panel">
         <h2>Set up your fleet</h2>
-        <ol class="mb-0"><li><a asp-controller="Drivers" asp-action="Create">Add a driver</a></li><li><a asp-controller="Vehicles" asp-action="Create">Add a vehicle</a> with its daily boundary</li><li>Record payments as they come in</li></ol>
+        <div class="d-grid gap-2">
+            <a class="btn btn-primary" asp-controller="Drivers" asp-action="Create">Add a driver</a>
+            <a class="btn btn-primary" asp-controller="Vehicles" asp-action="Create">Add a vehicle</a>
+        </div>
+        <p class="text-secondary small mt-2 mb-0">Set each vehicle’s daily boundary, then record payments as they come in.</p>
     </div>
 }
 <div class="panel">
@@ -24,10 +30,13 @@
     @if (Model.Deadlines.Count == 0) { <p class="mb-0 text-secondary">Nothing is due in the next 30 days.</p> }
     @foreach (var d in Model.Deadlines)
     {
-        <div class="d-flex justify-content-between border-bottom py-1 gap-2">
+        <div class="list-row">
             <span><b>@d.Plate</b> · @d.Document.Type.Name() · @d.Document.ExpiryDate.Short()</span>
             <span class="state @(d.Days < 0 ? "state-unpaid" : "state-partial")">@(d.Days < 0 ? $"{-d.Days} days overdue" : d.Days == 0 ? "Due today" : $"in {d.Days} days")</span>
         </div>
     }
+</div>
+</div>
+<partial name="_Analytics" model="Model.Analytics" />
 </div>
 <partial name="_Calendar" model="Model.Calendar" />

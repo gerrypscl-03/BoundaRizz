@@ -119,7 +119,12 @@ public record DashboardModel(string FleetName, int FleetSize, int ActiveCount, d
     CalendarMonth Calendar, IReadOnlyList<Deadline> Deadlines, int UnreadNotices)
 {
     public decimal MonthNet => MonthCollected - MonthMaintenance;
+    public IReadOnlyList<AnalyticsPeriod> Analytics { get; init; } = [];
 }
+
+public record TrendPoint(string Label, decimal Collected, decimal Maintenance);
+public record AnalyticsPeriod(string Name, string Range, IReadOnlyList<TrendPoint> Trend, IReadOnlyList<VehicleShare> Shares);
+public record VehicleShare(string Plate, decimal Amount);
 
 public record PaymentRow(BoundaryPayment Payment, string Plate, string Driver, decimal Applied);
 public record MaintenanceRow(MaintenanceRecord Record, string Plate);

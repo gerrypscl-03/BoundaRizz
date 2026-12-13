@@ -5,7 +5,7 @@
   --bs-body-color:var(--navy);--bs-body-bg:#fff;--bs-border-color:var(--line);
   --bs-link-color:var(--navy);--bs-link-color-rgb:6,10,48;--bs-link-hover-color:#8a6500;--bs-link-hover-color-rgb:138,101,0;
   --bs-secondary-color:var(--muted)}
-body{background:#fff;font-size:.9rem;-webkit-font-smoothing:antialiased}
+body{background:#f2f2f2;font-size:.9rem;-webkit-font-smoothing:antialiased}
 h1,h2{color:var(--navy);letter-spacing:-.02em;margin:0}
 h1{font-size:1.65rem;font-weight:800}h2{font-size:1rem;font-weight:700;margin-bottom:.9rem}
 a{text-underline-offset:3px}.text-secondary{color:var(--muted)!important}

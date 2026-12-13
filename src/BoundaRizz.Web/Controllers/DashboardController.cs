@@ -17,8 +17,9 @@ public class DashboardController(AppDbContext db, FleetData data, FleetClock clo
         await reminders.GenerateAsync(current.Id);
         var books = await data.BooksAsync();
         var monthStart = new DateOnly(today.Year, today.Month, 1);
+        var maintenance = await db.MaintenanceRecords.ToListAsync();
         var report = Reporting.Build(new ReportFilter(today.Year, today.Month), today, books,
-            await db.MaintenanceRecords.ToListAsync(), new Dictionary<int, string>()).Total;
+            maintenance, new Dictionary<int, string>()).Total;
         var ledgers = books.Select(b => Ledger.Build(b, today)).ToList();
 
         var plates = books.ToDictionary(b => b.Vehicle.Id, b => b.Vehicle.PlateNumber);
@@ -35,6 +36,6 @@ public class DashboardController(AppDbContext db, FleetData data, FleetClock clo
             ledgers.Sum(l => l.On(today)?.Expected ?? 0),
             books.Sum(b => b.Payments.Where(p => p.PaymentDate == today).Sum(p => p.Amount)),
             report.Expected, report.Collected, report.Maintenance, report.Outstanding,
-            CalendarBuilder.Build(books, shown, today), deadlines, unread));
+            CalendarBuilder.Build(books, shown, today), deadlines, unread) { Analytics = AnalyticsBuilder.Build(books, maintenance, today) });
     }
 }

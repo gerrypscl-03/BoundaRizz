@@ -1,0 +1,79 @@
+@model IReadOnlyList<AnalyticsPeriod>
+@{
+    var series = new (string Name, string Css, Func<TrendPoint, decimal> Value)[]
+    {
+        ("Collections", "s-in", p => p.Collected), ("Maintenance", "s-out", p => p.Maintenance)
+    };
+    string[] colors = ["#060a30", "#f5b301", "#4f6bd8", "#8b5fc7", "#b9bdd1"];
+}
+<link rel="stylesheet" href="~/css/analytics.css" asp-append-version="true" />
+<section class="panel periods">
+    @for (var n = 0; n < Model.Count; n++)
+    {
+        <input type="radio" name="period" id="period-@n" checked="@(n == 1)" autocomplete="off" />
+        <label for="period-@n">@Model[n].Name</label>
+    }
+    @for (var n = 0; n < Model.Count; n++)
+    {
+    <div class="analytics pane-@n">
+    @{
+        var period = Model[n];
+        var trend = period.Trend;
+        var max = trend.Max(p => Math.Max(p.Collected, p.Maintenance));
+        var step = 600m / trend.Count;
+        decimal X(int i) => step * i + step / 2;
+        decimal Y(decimal v) => max > 0 ? 190 - v / max * 180 : 190;
+        var total = period.Shares.Sum(s => s.Amount);
+        var slices = new List<string>();
+        var start = 0m;
+        for (var i = 0; i < period.Shares.Count; i++)
+        {
+            var stop = start + period.Shares[i].Amount / total * 100;
+            slices.Add($"{colors[i]} {start:0.##}% {stop:0.##}%");
+            start = stop;
+        }
+    }
+    <div>
+        <h2>Collections and maintenance, @period.Range</h2>
+        @if (max == 0)
+        {
+            <p class="text-secondary">No payments or maintenance costs yet. The trend appears once you record some.</p>
+        }
+        else
+        {
+            <div class="keys">@foreach (var s in series) { <span class="@s.Css"><i></i>@s.Name</span> }</div>
+            <small class="text-secondary">@max.Peso()</small>
+            <svg class="trend" viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="Monthly collections and maintenance costs">
+                <path class="grid" d="M0 10H600M0 100H600M0 190H600" />
+                @foreach (var s in series)
+                {
+                    <polyline class="@s.Css" points="@string.Join(" ", trend.Select((p, i) => $"{X(i)},{Y(s.Value(p)):0.##}"))" />
+                    for (var i = 0; i < trend.Count; i++)
+                    {
+                        <path class="dot @s.Css" d="M@(X(i)) @(Y(s.Value(trend[i])).ToString("0.##"))h0.01"><title>@trend[i].Label, @s.Name.ToLower(): @s.Value(trend[i]).Peso()</title></path>
+                    }
+                }
+            </svg>
+            <div class="months" style="grid-template-columns:repeat(@trend.Count,1fr)">@foreach (var p in trend) { <span>@p.Label</span> }</div>
+        }
+    </div>
+    <div>
+        <h2>Boundary share by vehicle</h2>
+        @if (total == 0)
+        {
+            <p class="text-secondary">No collections in the @period.Range.</p>
+        }
+        else
+        {
+            <div class="pie" style="background:conic-gradient(@string.Join(",", slices))" aria-hidden="true"></div>
+            <ul class="shares">
+                @for (var i = 0; i < period.Shares.Count; i++)
+                {
+                    <li><i style="background:@colors[i]"></i><b>@period.Shares[i].Plate</b><span>@period.Shares[i].Amount.Peso() (@((period.Shares[i].Amount / total * 100).ToString("0"))%)</span></li>
+                }
+            </ul>
+        }
+    </div>
+    </div>
+    }
+</section>

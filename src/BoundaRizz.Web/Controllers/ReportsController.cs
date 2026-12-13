@@ -14,6 +14,15 @@ public class ReportsController(AppDbContext db, FleetData data, FleetClock clock
         var report = await Build(year, month, vehicleId, driverId, type);
         ViewData["Vehicles"] = Options((await db.Vehicles.ToListAsync()).OrderBy(v => v.PlateNumber).Select(v => (v.Id, v.PlateNumber)));
         ViewData["Drivers"] = Options((await data.DriverNamesAsync()).OrderBy(n => n.Value).Select(n => (n.Key, n.Value)));
+
+        // Charts end with the selected month and follow the vehicle, type and driver filters.
+        var today = clock.Today;
+        var from = CalendarBuilder.Parse(year, month, new DateOnly(today.Year, today.Month, 1));
+        var end = from.AddMonths(1).AddDays(-1);
+        var books = (await data.BooksAsync()).Where(b => (vehicleId is null || b.Vehicle.Id == vehicleId) && (type is null || b.Vehicle.Type == type)).ToList();
+        var ids = books.Select(b => b.Vehicle.Id).ToHashSet();
+        var costs = (await db.MaintenanceRecords.ToListAsync()).Where(m => ids.Contains(m.VehicleId)).ToList();
+        ViewData["Analytics"] = AnalyticsBuilder.Build(books, costs, end < today ? end : today, driverId);
         return View(report);
     }
 

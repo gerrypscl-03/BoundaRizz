@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+# uploaded receipts and local settings must never be committed
+App_Data/
+appsettings.*.local.json
+appsettings.Production.json
+secrets.json
+*.mdf
+*.ldf
+*.log

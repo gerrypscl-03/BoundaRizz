@@ -39,6 +39,7 @@ builder.Services.AddSingleton<FleetClock>();
 builder.Services.AddScoped<FleetData>();
 builder.Services.AddScoped<ReminderService>();
 builder.Services.AddSingleton<ReceiptStore>();
+builder.Services.AddSingleton<EmailSender>();
 builder.Services.AddHostedService<ReminderWorker>();
 builder.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 

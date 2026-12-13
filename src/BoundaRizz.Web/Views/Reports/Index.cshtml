@@ -1,0 +1,42 @@
+@model Report
+@{
+    ViewData["Title"] = "Reports";
+    var f = Model.Filter;
+    var t = Model.Total;
+    var vehicles = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewData["Vehicles"]!;
+    var drivers = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewData["Drivers"]!;
+    var route = new Dictionary<string, string> { ["year"] = $"{f.Year}", ["month"] = $"{f.Month}", ["vehicleId"] = $"{f.VehicleId}", ["driverId"] = $"{f.DriverId}", ["type"] = $"{f.Type}" };
+}
+<div class="page-head">
+    <h1>Monthly report</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Pdf" asp-all-route-data="route">Export PDF</a>
+        <a class="btn btn-outline-secondary" asp-action="Excel" asp-all-route-data="route">Export Excel</a>
+    </div>
+</div>
+<div class="panel">
+    <form method="get" class="row g-2">
+        <div class="col-6 col-md-2"><select name="month" class="form-select" aria-label="Month">@for (var m = 1; m <= 12; m++) { <option value="@m" selected="@(m == f.Month)">@CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(m)</option> }</select></div>
+        <div class="col-6 col-md-2"><input type="number" name="year" value="@f.Year" min="2000" max="2100" class="form-control" aria-label="Year" /></div>
+        <div class="col-md-2"><select name="vehicleId" class="form-select" aria-label="Vehicle"><option value="">All vehicles</option>@foreach (var o in vehicles) { <option value="@o.Value" selected="@(o.Value == $"{f.VehicleId}")">@o.Text</option> }</select></div>
+        <div class="col-md-2"><select name="driverId" class="form-select" aria-label="Driver"><option value="">All drivers</option>@foreach (var o in drivers) { <option value="@o.Value" selected="@(o.Value == $"{f.DriverId}")">@o.Text</option> }</select></div>
+        <div class="col-md-2"><select name="type" class="form-select" aria-label="Vehicle type"><option value="">All types</option>@foreach (var v in Enum.GetValues<VehicleType>()) { <option value="@v" selected="@(f.Type == v)">@ReportTable.TypeName(v)</option> }</select></div>
+        <div class="col-md-2"><button class="btn btn-primary w-100">Apply</button></div>
+    </form>
+</div>
+<div class="stats">
+    <div class="stat"><span>Expected income</span><strong>@t.Expected.Peso()</strong><small>Charges dated in this month</small></div>
+    <div class="stat"><span>Collected</span><strong>@t.Collected.Peso()</strong><small>Cash received in this month</small></div>
+    <div class="stat"><span>Outstanding</span><strong>@t.Outstanding.Peso()</strong><small>Unpaid as of @Model.AsOf.Short()</small></div>
+    <div class="stat"><span>Maintenance</span><strong>@t.Maintenance.Peso()</strong></div>
+    <div class="stat"><span>Net income</span><strong>@t.NetIncome.Peso()</strong><small>Collected less maintenance</small></div>
+</div>
+<div class="panel"><div class="table-responsive"><table class="table">
+    <thead><tr>@foreach (var h in ReportTable.Headers) { <th>@h</th> }</tr></thead>
+    <tbody>
+    @foreach (var row in ReportTable.Rows(Model))
+    {
+        <tr>@foreach (var cell in row) { if (cell is decimal money) { <td class="num">@money.Peso()</td> } else { <td>@cell</td> } }</tr>
+    }
+    </tbody>
+</table></div></div>

@@ -1,0 +1,129 @@
+@model VehicleDetails
+@{
+    var v = Model.Book.Vehicle;
+    ViewData["Title"] = v.PlateNumber;
+    var currentDriver = Model.Book.DriverOn(Model.Today);
+    var weekdays = new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };
+    var latest = Model.Book.Schedules.LastOrDefault();
+    var recent = Model.Ledger.Days.Where(d => d.Date <= Model.Today).OrderByDescending(d => d.Date).Take(14).ToList();
+}
+<div class="page-head">
+    <div><h1>@v.PlateNumber</h1><span class="text-secondary">@ReportTable.TypeName(v.Type) · charged from @v.BoundaryStartDate.Short()</span></div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" asp-controller="Payments" asp-action="Create" asp-route-vehicleId="@v.Id">Record payment</a>
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@v.Id">Edit</a>
+        <form asp-action="SetStatus" asp-route-id="@v.Id" method="post">
+            <input type="hidden" name="active" value="@(Model.Active ? "false" : "true")" />
+            <button class="btn btn-outline-secondary">@(Model.Active ? "Set Inactive" : "Set Active")</button>
+        </form>
+        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@v.Id">Delete</a>
+    </div>
+</div>
+<div class="stats">
+    <div class="stat"><span>Status</span><strong>@(Model.Active ? "Active" : "Inactive")</strong></div>
+    <div class="stat"><span>Outstanding</span><strong>@Model.Ledger.Outstanding().Peso()</strong></div>
+    <div class="stat"><span>Advance credit</span><strong>@Model.Ledger.Credit().Peso()</strong></div>
+    <div class="stat"><span>Collected this month</span><strong>@Model.MonthCollected.Peso()</strong></div>
+    <div class="stat"><span>Net this month</span><strong>@((Model.MonthCollected - Model.MonthCost).Peso())</strong><small>Maintenance @Model.MonthCost.Peso()</small></div>
+</div>
+<div class="row g-3">
+    <div class="col-xl-6">
+        <div class="panel">
+            <h2>Driver</h2>
+            <p>Current: <b>@(currentDriver is int c ? Model.Drivers.GetValueOrDefault(c) : "Unassigned")</b></p>
+            <form asp-action="Assign" method="post" class="row g-2 align-items-end mb-3">
+                <input type="hidden" name="VehicleId" value="@v.Id" />
+                <div class="col-sm-5"><label class="form-label" for="assignDriver">Assign or replace with</label>
+                    <select id="assignDriver" name="DriverId" class="form-select" required>
+                        <option value="">Choose driver</option>
+                        @foreach (var d in Model.AvailableDrivers) { <option value="@d.Id">@d.FullName</option> }
+                    </select></div>
+                <div class="col-sm-4"><label class="form-label" for="assignFrom">Starting</label><input id="assignFrom" type="date" name="StartDate" value="@Model.Today.Iso()" class="form-control" required /></div>
+                <div class="col-sm-3"><button class="btn btn-primary w-100">Assign</button></div>
+            </form>
+            <div class="table-responsive"><table class="table">
+                <thead><tr><th>Driver</th><th>From</th><th>To</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var a in Model.Book.Assignments.OrderByDescending(a => a.StartDate))
+                {
+                    <tr>
+                        <td><a asp-controller="Drivers" asp-action="Details" asp-route-id="@a.DriverId">@Model.Drivers.GetValueOrDefault(a.DriverId)</a></td>
+                        <td>@a.StartDate.Short()</td><td>@(a.EndDate?.Short() ?? "Current")</td>
+                        <td class="num">
+                            <a asp-action="Assignment" asp-route-id="@a.Id" class="btn btn-sm btn-link">Edit / end</a>
+                            <form asp-action="DeleteAssignment" asp-route-id="@a.Id" method="post" class="d-inline" data-confirm="Remove this entry? Use an end date instead to keep history."><button class="btn btn-sm btn-link text-danger">Remove</button></form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Book.Assignments.Count == 0) { <tr><td colspan="4">No assignments yet, so nothing is charged.</td></tr> }
+                </tbody>
+            </table></div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="panel">
+            <h2>Boundary schedule</h2>
+            <form asp-action="Schedule" method="post">
+                <input type="hidden" name="VehicleId" value="@v.Id" />
+                <div class="row g-2">
+                    <div class="col-sm-6"><label class="form-label" for="eff">Effective from</label><input id="eff" type="date" name="EffectiveFrom" value="@Model.Today.Iso()" class="form-control" required /></div>
+                    <div class="col-sm-6"><label class="form-label" for="flat">Same rate every day</label><input id="flat" type="number" step="0.01" min="0" max="100000" name="FlatRate" class="form-control" placeholder="Or set each day below" /></div>
+                    @foreach (var day in weekdays)
+                    {
+                        var value = latest?.RateFor(Enum.Parse<DayOfWeek>(day)) ?? 0;
+                        <div class="col-3"><label class="form-label small" for="@day">@day[..3]</label><input id="@day" type="number" step="0.01" min="0" max="100000" name="@day" value="@value.ToString("0.##")" class="form-control form-control-sm" /></div>
+                    }
+                </div>
+                <div class="form-text">0 means a regular rest day. A past effective date recalculates balances from that date.</div>
+                <button class="btn btn-primary btn-sm mt-2">Save schedule</button>
+            </form>
+            <div class="table-responsive mt-3"><table class="table table-sm">
+                <thead><tr><th>From</th>@foreach (var day in weekdays) { <th class="num">@day[..3]</th> }<th></th></tr></thead>
+                <tbody>
+                @foreach (var s in Model.Book.Schedules.OrderByDescending(s => s.EffectiveFrom))
+                {
+                    <tr><td class="text-nowrap">@s.EffectiveFrom.Short()</td>
+                        @foreach (var day in weekdays) { <td class="num">@s.RateFor(Enum.Parse<DayOfWeek>(day)).ToString("0.##")</td> }
+                        <td><form asp-action="DeleteSchedule" asp-route-id="@s.Id" method="post" data-confirm="Delete this schedule? Balances will be recalculated."><button class="btn btn-sm btn-link text-danger p-0">Delete</button></form></td></tr>
+                }
+                @if (Model.Book.Schedules.Count == 0) { <tr><td colspan="9">No rate set yet.</td></tr> }
+                </tbody>
+            </table></div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="panel">
+            <h2>Last 14 days</h2>
+            <div class="table-responsive"><table class="table table-sm">
+                <thead><tr><th>Date</th><th>Status</th><th class="num">Expected</th><th class="num">Paid</th><th class="num">Balance</th></tr></thead>
+                <tbody>
+                @foreach (var d in recent)
+                {
+                    <tr><td><a asp-controller="Calendar" asp-action="Day" asp-route-date="@d.Date.Iso()">@d.Date.Short()</a></td><td><span class="@d.State.Css()">@d.State.Label()</span></td>
+                        <td class="num">@d.Expected.Peso()</td><td class="num">@d.Paid.Peso()</td><td class="num">@d.Balance.Peso()</td></tr>
+                }
+                </tbody>
+            </table></div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="panel">
+            <h2>Maintenance history</h2>
+            <a class="btn btn-sm btn-outline-secondary mb-2" asp-controller="Maintenance" asp-action="Create" asp-route-vehicleId="@v.Id">Add record</a>
+            @foreach (var m in Model.Maintenance)
+            {
+                <div class="d-flex justify-content-between border-bottom py-1 gap-2"><span>@m.Date.Short() · <a asp-controller="Maintenance" asp-action="Edit" asp-route-id="@m.Id">@m.Description</a></span><span class="num">@m.Cost.Peso()</span></div>
+            }
+            @if (Model.Maintenance.Count == 0) { <p class="text-secondary mb-0">No maintenance recorded.</p> }
+        </div>
+        <div class="panel">
+            <h2>Documents and schedules</h2>
+            <a class="btn btn-sm btn-outline-secondary mb-2" asp-controller="Reminders" asp-action="Create" asp-route-vehicleId="@v.Id">Add deadline</a>
+            @foreach (var d in Model.Documents)
+            {
+                <div class="d-flex justify-content-between border-bottom py-1"><a asp-controller="Reminders" asp-action="Edit" asp-route-id="@d.Id">@d.Type.Name()</a><span>@d.ExpiryDate.Short()</span></div>
+            }
+            @if (Model.Documents.Count == 0) { <p class="text-secondary mb-0">No deadlines recorded.</p> }
+        </div>
+    </div>
+</div>

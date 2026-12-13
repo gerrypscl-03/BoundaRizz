@@ -1,0 +1,13 @@
+@model DriverInput
+@{ var isNew = Model.Id == 0; ViewData["Title"] = isNew ? "Add driver" : "Edit driver"; }
+<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+<div class="panel" style="max-width:520px">
+    <form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" method="post">
+        <div asp-validation-summary="ModelOnly"></div>
+        <label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName"></span>
+        <label asp-for="LicenseNumber" class="form-label mt-2"></label><input asp-for="LicenseNumber" class="form-control" /><span asp-validation-for="LicenseNumber"></span>
+        <label asp-for="Phone" class="form-label mt-2"></label><input asp-for="Phone" class="form-control" /><span asp-validation-for="Phone"></span>
+        <button class="btn btn-primary mt-3">Save driver</button>
+        <a class="btn btn-link mt-3" asp-action="Index">Cancel</a>
+    </form>
+</div>

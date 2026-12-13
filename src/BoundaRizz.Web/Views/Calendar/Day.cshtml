@@ -1,0 +1,74 @@
+@model DayDetail
+@{
+    ViewData["Title"] = Model.Date.Short();
+    var due = Model.Rows.Sum(r => r.Charge?.Expected ?? 0);
+    var paid = Model.Rows.Sum(r => r.Charge?.Paid ?? 0);
+}
+<div class="page-head">
+    <h1>@Model.Date.ToString("dddd, MMMM d, yyyy")</h1>
+    <div class="btn-group btn-group-sm">
+        <a class="btn btn-outline-secondary" asp-action="Day" asp-route-date="@Model.Date.AddDays(-1).Iso()">‹ Day before</a>
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-year="@Model.Date.Year" asp-route-month="@Model.Date.Month">Month</a>
+        <a class="btn btn-outline-secondary" asp-action="Day" asp-route-date="@Model.Date.AddDays(1).Iso()">Day after ›</a>
+    </div>
+</div>
+<div class="stats">
+    <div class="stat"><span>Expected for this date</span><strong>@due.Peso()</strong></div>
+    <div class="stat"><span>Paid toward this date</span><strong>@paid.Peso()</strong></div>
+    <div class="stat"><span>Balance for this date</span><strong>@((due - paid).Peso())</strong></div>
+    <div class="stat"><span>Cash received this day</span><strong>@Model.Received.Peso()</strong></div>
+</div>
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Vehicle</th><th>Driver</th><th>Status</th><th class="num">Expected</th><th class="num">Paid</th><th class="num">Balance</th><th class="num">Unpaid from before</th><th>Actions</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.Rows)
+            {
+                <tr>
+                    <td><a asp-controller="Vehicles" asp-action="Details" asp-route-id="@r.Vehicle.Id">@r.Vehicle.PlateNumber</a><br /><small class="text-secondary">@ReportTable.TypeName(r.Vehicle.Type)</small></td>
+                    <td>@(r.Driver ?? "None")</td>
+                    <td><span class="@r.State.Css()">@r.State.Label()</span>@if (r.Note is not null) { <br /><small>@r.Note</small> }</td>
+                    <td class="num">@((r.Charge?.Expected ?? 0).Peso())</td>
+                    <td class="num">@((r.Charge?.Paid ?? 0).Peso())</td>
+                    <td class="num">@((r.Charge?.Balance ?? 0).Peso())</td>
+                    <td class="num">@r.Carried.Peso()</td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+                        @if (r.Charge is { Balance: > 0 })
+                        {
+                            <a class="btn btn-sm btn-primary" asp-controller="Payments" asp-action="Create" asp-route-vehicleId="@r.Vehicle.Id" asp-route-forDate="@Model.Date.Iso()">Record payment</a>
+                        }
+                        @if (r.Marked)
+                        {
+                            <form asp-action="Mark" method="post"><input type="hidden" name="date" value="@Model.Date.Iso()" /><input type="hidden" name="vehicleId" value="@r.Vehicle.Id" /><button class="btn btn-sm btn-outline-secondary">Clear mark</button></form>
+                        }
+                        else if (r.Charge is not { Paid: > 0 })
+                        {
+                            <form asp-action="Mark" method="post" class="d-flex gap-1">
+                                <input type="hidden" name="date" value="@Model.Date.Iso()" /><input type="hidden" name="vehicleId" value="@r.Vehicle.Id" />
+                                <button class="btn btn-sm btn-outline-secondary" name="mark" value="RestDay">Rest day</button>
+                                <button class="btn btn-sm btn-outline-secondary" name="mark" value="Maintenance">Maintenance</button>
+                            </form>
+                        }
+                        </div>
+                    </td>
+                </tr>
+            }
+            @if (Model.Rows.Count == 0) { <tr><td colspan="8">No vehicles yet. <a asp-controller="Vehicles" asp-action="Create">Add your first vehicle</a>.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+</div>
+@if (Model.Rows.Count > 0)
+{
+    <div class="panel">
+        <h2>Whole fleet</h2>
+        <form asp-action="Mark" method="post" class="row g-2" data-confirm="Apply to every vehicle that has no payment on this date?">
+            <input type="hidden" name="date" value="@Model.Date.Iso()" />
+            <div class="col-md-5"><input name="note" class="form-control" maxlength="400" placeholder="Note, e.g. holiday (optional)" /></div>
+            <div class="col-auto"><button class="btn btn-outline-secondary" name="mark" value="RestDay">Make it a rest day</button></div>
+            <div class="col-auto"><button class="btn btn-outline-secondary" name="mark" value="Maintenance">Make it a maintenance day</button></div>
+        </form>
+    </div>
+}

@@ -1,0 +1,26 @@
+@model VehicleInput
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Add vehicle" : "Edit vehicle";
+    var drivers = ViewData["Drivers"] as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>;
+}
+<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+<div class="panel" style="max-width:640px">
+    <form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" method="post">
+        <div asp-validation-summary="ModelOnly"></div>
+        <div class="row g-3">
+            <div class="col-sm-6"><label asp-for="PlateNumber" class="form-label"></label><input asp-for="PlateNumber" class="form-control" /><span asp-validation-for="PlateNumber"></span></div>
+            <div class="col-sm-6"><label asp-for="Type" class="form-label"></label><select asp-for="Type" class="form-select" asp-items="Html.GetEnumSelectList<VehicleType>()"></select><span asp-validation-for="Type"></span></div>
+            <div class="col-sm-6"><label asp-for="BoundaryStartDate" class="form-label"></label><input asp-for="BoundaryStartDate" type="date" class="form-control" /><span asp-validation-for="BoundaryStartDate"></span></div>
+            @if (isNew)
+            {
+                <div class="col-sm-6"><label asp-for="DailyRate" class="form-label"></label><input asp-for="DailyRate" type="number" step="0.01" min="0" class="form-control" /><span asp-validation-for="DailyRate"></span></div>
+                <div class="col-12"><label asp-for="DriverId" class="form-label"></label><select asp-for="DriverId" class="form-select" asp-items="drivers"><option value="">No driver yet</option></select><span asp-validation-for="DriverId"></span>
+                    <div class="form-text">Boundaries are charged only on days with an assigned driver. <a asp-controller="Drivers" asp-action="Create">Add a driver</a></div></div>
+            }
+            <div class="col-12"><label asp-for="Notes" class="form-label"></label><textarea asp-for="Notes" class="form-control"></textarea></div>
+        </div>
+        <button class="btn btn-primary mt-3">Save vehicle</button>
+        <a class="btn btn-link mt-3" asp-action="Index">Cancel</a>
+    </form>
+</div>

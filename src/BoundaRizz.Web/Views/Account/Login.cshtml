@@ -1,0 +1,20 @@
+@model LoginInput
+@{ ViewData["Title"] = "Log in"; }
+<div class="auth">
+    <span class="brand">Bounda<b>Rizz</b></span>
+    <div class="panel">
+        <h1 class="mb-3">Log in</h1>
+        <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+            <div asp-validation-summary="ModelOnly"></div>
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" autocomplete="username" autofocus />
+            <span asp-validation-for="Email"></span>
+            <label asp-for="Password" class="form-label mt-2"></label>
+            <input asp-for="Password" class="form-control" autocomplete="current-password" />
+            <span asp-validation-for="Password"></span>
+            <div class="form-check my-3"><input asp-for="RememberMe" class="form-check-input" /><label asp-for="RememberMe" class="form-check-label"></label></div>
+            <button class="btn btn-primary w-100">Log in</button>
+        </form>
+        <p class="text-center mt-3 mb-0">New operator? <a asp-action="Register">Create an account</a></p>
+    </div>
+</div>

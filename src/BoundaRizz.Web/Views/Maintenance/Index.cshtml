@@ -1,0 +1,24 @@
+@model List<MaintenanceRow>
+@{ ViewData["Title"] = "Maintenance"; var vehicles = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewData["Vehicles"]!; }
+<div class="page-head"><h1>Maintenance and repairs</h1><a class="btn btn-primary" asp-action="Create" asp-route-vehicleId="@ViewData["VehicleId"]">Add record</a></div>
+<div class="panel">
+    <form method="get" data-auto class="mb-3"><select name="vehicleId" class="form-select w-auto" aria-label="Vehicle"><option value="">All vehicles</option>@foreach (var o in vehicles) { <option value="@o.Value" selected="@(o.Value == ViewData["VehicleId"]?.ToString())">@o.Text</option> }</select></form>
+    <p>Total cost shown: <b>@Model.Sum(r => r.Record.Cost).Peso()</b></p>
+    <div class="table-responsive"><table class="table">
+        <thead><tr><th>Date</th><th>Vehicle</th><th>Description</th><th>Notes</th><th class="num">Cost</th><th>Receipt</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td class="text-nowrap">@r.Record.Date.Short()</td><td>@r.Plate</td><td>@r.Record.Description</td><td>@r.Record.Notes</td><td class="num">@r.Record.Cost.Peso()</td>
+                <td>@if (r.Record.ReceiptFile is not null) { <a asp-action="Receipt" asp-route-id="@r.Record.Id" target="_blank" rel="noopener">View</a> } else { <span class="text-secondary">None</span> }</td>
+                <td class="num">
+                    <a asp-action="Edit" asp-route-id="@r.Record.Id" class="btn btn-sm btn-link">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@r.Record.Id" method="post" class="d-inline" data-confirm="Delete this record and its receipt?"><button class="btn btn-sm btn-link text-danger">Delete</button></form>
+                </td>
+            </tr>
+        }
+        @if (Model.Count == 0) { <tr><td colspan="7">No maintenance records.</td></tr> }
+        </tbody>
+    </table></div>
+</div>

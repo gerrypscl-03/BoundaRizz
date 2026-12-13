@@ -1,0 +1,48 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    (string Controller, string Text, string Icon)[] nav =
+    [
+        ("Dashboard", "Dashboard", "▦"), ("Calendar", "Calendar", "▤"), ("Vehicles", "Vehicles", "▣"), ("Drivers", "Drivers", "◉"),
+        ("Payments", "Payments", "₱"), ("Maintenance", "Maintenance", "✚"), ("Reminders", "Reminders", "◔"), ("Reports", "Reports", "≡")
+    ];
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · BoundaRizz</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@(signedIn ? "app" : "guest")">
+@if (signedIn)
+{
+    <header class="topbar d-lg-none">
+        <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="offcanvas" data-bs-target="#nav" aria-controls="nav">☰ Menu</button>
+        <span class="brand">Bounda<b>Rizz</b></span>
+    </header>
+    <nav class="sidebar offcanvas-lg offcanvas-start" id="nav" tabindex="-1">
+        <div class="brand d-none d-lg-block">Bounda<b>Rizz</b></div>
+        <ul class="nav flex-column">
+            @foreach (var item in nav)
+            {
+                <li><a class="nav-link @(controller == item.Controller ? "active" : "")" asp-controller="@item.Controller" asp-action="Index"><span aria-hidden="true">@item.Icon</span> @item.Text</a></li>
+            }
+        </ul>
+        <form asp-controller="Account" asp-action="Logout" method="post" class="signout">
+            <small>@User.Identity!.Name</small>
+            <button class="btn btn-sm btn-outline-light w-100">Log out</button>
+        </form>
+    </nav>
+}
+<main class="content">
+    @if (TempData["Ok"] is string ok) { <div class="alert alert-success" role="status">@ok</div> }
+    @if (TempData["Error"] is string error) { <div class="alert alert-danger" role="alert">@error</div> }
+    @RenderBody()
+</main>
+<script src="~/lib/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

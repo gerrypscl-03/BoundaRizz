@@ -1,0 +1,25 @@
+@model PaymentInput
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Record payment" : "Edit payment";
+    var vehicles = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewData["Vehicles"]!;
+    var drivers = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewData["Drivers"]!;
+}
+<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+<div class="panel" style="max-width:600px">
+    <form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" method="post">
+        <div asp-validation-summary="ModelOnly"></div>
+        <input asp-for="ClientToken" type="hidden" />
+        <div class="row g-3">
+            <div class="col-sm-6"><label asp-for="VehicleId" class="form-label"></label><select asp-for="VehicleId" class="form-select" asp-items="vehicles"><option value="0">Choose vehicle</option></select><span asp-validation-for="VehicleId"></span></div>
+            <div class="col-sm-6"><label asp-for="DriverId" class="form-label"></label><select asp-for="DriverId" class="form-select" asp-items="drivers"><option value="">Driver assigned that day</option></select><span asp-validation-for="DriverId"></span></div>
+            <div class="col-sm-6"><label asp-for="Amount" class="form-label"></label><input asp-for="Amount" type="number" step="0.01" min="0.01" class="form-control" value="@(Model.Amount > 0 ? Model.Amount.ToString("0.00") : "")" /><span asp-validation-for="Amount"></span></div>
+            <div class="col-sm-6"><label asp-for="PaymentDate" class="form-label"></label><input asp-for="PaymentDate" type="date" class="form-control" /><span asp-validation-for="PaymentDate"></span></div>
+            <div class="col-12"><label asp-for="ForDate" class="form-label"></label><input asp-for="ForDate" type="date" class="form-control" /><span asp-validation-for="ForDate"></span>
+                <div class="form-text">This date is settled first. Any extra, or the whole amount if blank, pays the oldest unpaid days; what is left is held as credit.</div></div>
+            <div class="col-12"><label asp-for="Notes" class="form-label"></label><input asp-for="Notes" class="form-control" /></div>
+        </div>
+        <button class="btn btn-primary mt-3">Save payment</button>
+        <a class="btn btn-link mt-3" asp-action="Index">Cancel</a>
+    </form>
+</div>

@@ -1,0 +1,18 @@
+@model RegisterInput
+@{ ViewData["Title"] = "Register"; }
+<div class="auth">
+    <span class="brand">Bounda<b>Rizz</b></span>
+    <div class="panel">
+        <h1 class="mb-3">Create your account</h1>
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly"></div>
+            <label asp-for="FleetName" class="form-label"></label><input asp-for="FleetName" class="form-control" autofocus /><span asp-validation-for="FleetName"></span>
+            <label asp-for="Email" class="form-label mt-2"></label><input asp-for="Email" class="form-control" autocomplete="username" /><span asp-validation-for="Email"></span>
+            <label asp-for="Password" class="form-label mt-2"></label><input asp-for="Password" class="form-control" autocomplete="new-password" /><span asp-validation-for="Password"></span>
+            <div class="form-text">At least 8 characters with upper and lower case letters, a number and a symbol.</div>
+            <label asp-for="ConfirmPassword" class="form-label mt-2"></label><input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword"></span>
+            <button class="btn btn-primary w-100 mt-3">Register</button>
+        </form>
+        <p class="text-center mt-3 mb-0">Already registered? <a asp-action="Login">Log in</a></p>
+    </div>
+</div>

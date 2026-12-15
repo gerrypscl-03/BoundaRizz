@@ -58,34 +58,15 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 4. Give the app pool write access to `App_Data` (receipts) and back it up with the database.
 5. Apply schema changes with a reviewed script: `dotnet ef migrations script --idempotent --project src/BoundaRizz.Web -o schema.sql`
 
-The app has no password reset or email confirmation; add an email sender before opening it to the public.
 
-## Git and GitHub
-Branches: `main` (stable), `develop` (integration), `feature/<module>`.
+The app has a forgot password option but you need to add it to a google account 
 
-```bash
-git switch develop
-git switch -c feature/sms-reminders
-git commit -m "Add SMS reminder sender"
-git switch develop && git merge --no-ff feature/sms-reminders
-git switch main && git merge --no-ff develop && git tag v1.1.0
-```
+## Password reset (Gmail SMTP)
+Forgot-password emails are sent using a Gmail account with **2-Step Verification** enabled and a generated [Google App Password](https://myaccount.google.com/apppasswords). Configure the sender credentials locally via user secrets (keep them out of Git):
 
-Publish to a new, empty public repository:
-
-```bash
-git remote add origin https://github.com/<your-username>/BoundaRizz.git
-git push -u origin --all
-git push origin --tags
-```
-
-Before pushing, set your own name on the commits:
-```bash
-git config user.name "Your Name"
-git config user.email "you@example.com"
-git rebase -r --root --exec "git commit --amend --no-edit --reset-author"
-git tag -f v1.0.0 main
-```
+```powershell
+dotnet user-secrets set "Email:Address" "yourname@gmail.com" --project src/BoundaRizz.Web/BoundaRizz.Web.csproj
+dotnet user-secrets set "Email:AppPassword" "xxxxxxxxxxxxxxxx" --project src/BoundaRizz.Web/BoundaRizz.Web.csproj
 
 Never commit passwords, connection strings with credentials, or `App_Data`.
 
